@@ -1,0 +1,17 @@
+ # Dev build for React app
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Install dependencies
+COPY package*.json ./
+RUN npm install
+
+# Copy source code
+COPY . .
+
+# Force polling for reliable file watching
+ENV CHOKIDAR_USEPOLLING=true
+
+# Start dev server
+CMD ["npm", "start"]

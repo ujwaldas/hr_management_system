@@ -1,0 +1,496 @@
+{
+    "info": {
+      "name": "HR System API Collection",
+      "description": "Complete API collection for the HR & Payroll Management System",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+      {
+        "key": "baseUrl",
+        "value": "http://localhost:8080",
+        "type": "string"
+      },
+      {
+        "key": "microserviceUrl",
+        "value": "http://localhost:3001",
+        "type": "string"
+      },
+      {
+        "key": "token",
+        "value": "",
+        "type": "string"
+      }
+    ],
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{token}}",
+          "type": "string"
+        }
+      ]
+    },
+    "item": [
+      {
+        "name": "Authentication",
+        "item": [
+          {
+            "name": "Login",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"username\": \"admin@hr.com\",\n  \"password\": \"admin123\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/api/auth/login",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "auth", "login"]
+              }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "if (pm.response.code === 200) {",
+                    "    const response = pm.response.json();",
+                    "    pm.collectionVariables.set('token', response.token);",
+                    "}"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "Register",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"username\": \"newuser\",\n  \"email\": \"newuser@hr.com\",\n  \"password\": \"password123\",\n  \"role\": \"EMPLOYEE\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/api/auth/register",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "auth", "register"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Employees",
+        "item": [
+          {
+            "name": "Get All Employees",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "url": {
+                "raw": "{{baseUrl}}/api/employees?page=0&size=10",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "employees"],
+                "query": [
+                  {
+                    "key": "page",
+                    "value": "0"
+                  },
+                  {
+                    "key": "size",
+                    "value": "10"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "Get Employee by ID",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "url": {
+                "raw": "{{baseUrl}}/api/employees/{id}",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "employees", "{id}"]
+              }
+            }
+          },
+          {
+            "name": "Create Employee",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"employeeId\": \"EMP007\",\n  \"firstName\": \"John\",\n  \"lastName\": \"Smith\",\n  \"email\": \"john.smith@hr.com\",\n  \"phone\": \"+1234567890\",\n  \"dateOfBirth\": \"1990-01-01\",\n  \"hireDate\": \"2024-01-01\",\n  \"department\": \"Engineering\",\n  \"position\": \"Software Engineer\",\n  \"salary\": 75000.00,\n  \"address\": \"123 Main St, City, State\",\n  \"emergencyContact\": \"Jane Smith\",\n  \"emergencyPhone\": \"+1234567891\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/api/employees",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "employees"]
+              }
+            }
+          },
+          {
+            "name": "Update Employee",
+            "request": {
+              "method": "PUT",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"firstName\": \"John Updated\",\n  \"lastName\": \"Smith Updated\",\n  \"email\": \"john.updated@hr.com\",\n  \"phone\": \"+1234567890\",\n  \"department\": \"Engineering\",\n  \"position\": \"Senior Software Engineer\",\n  \"salary\": 85000.00\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/api/employees/{id}",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "employees", "{id}"]
+              }
+            }
+          },
+          {
+            "name": "Delete Employee",
+            "request": {
+              "method": "DELETE",
+              "header": [],
+              "url": {
+                "raw": "{{baseUrl}}/api/employees/{id}",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "employees", "{id}"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Leaves",
+        "item": [
+          {
+            "name": "Get All Leaves",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "url": {
+                "raw": "{{baseUrl}}/api/leaves?page=0&size=10",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "leaves"],
+                "query": [
+                  {
+                    "key": "page",
+                    "value": "0"
+                  },
+                  {
+                    "key": "size",
+                    "value": "10"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "Get Leave by ID",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "url": {
+                "raw": "{{baseUrl}}/api/leaves/{id}",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "leaves", "{id}"]
+              }
+            }
+          },
+          {
+            "name": "Create Leave Request",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"employeeId\": \"{employeeId}\",\n  \"leaveTypeId\": \"{leaveTypeId}\",\n  \"startDate\": \"2024-02-01\",\n  \"endDate\": \"2024-02-05\",\n  \"daysRequested\": 5,\n  \"reason\": \"Annual vacation\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/api/leaves",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "leaves"]
+              }
+            }
+          },
+          {
+            "name": "Approve Leave",
+            "request": {
+              "method": "PUT",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"status\": \"APPROVED\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/api/leaves/{id}/approve",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "leaves", "{id}", "approve"]
+              }
+            }
+          },
+          {
+            "name": "Reject Leave",
+            "request": {
+              "method": "PUT",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"status\": \"REJECTED\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/api/leaves/{id}/reject",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "leaves", "{id}", "reject"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Payroll",
+        "item": [
+          {
+            "name": "Get All Salaries",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "url": {
+                "raw": "{{baseUrl}}/api/salaries?page=0&size=10",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "salaries"],
+                "query": [
+                  {
+                    "key": "page",
+                    "value": "0"
+                  },
+                  {
+                    "key": "size",
+                    "value": "10"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "Process Payroll",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"month\": 1,\n  \"year\": 2024,\n  \"employeeIds\": [\"{employeeId}\"]\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/api/payroll/process",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "payroll", "process"]
+              }
+            }
+          },
+          {
+            "name": "Get Payslip",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "url": {
+                "raw": "{{baseUrl}}/api/payroll/payslip/{employeeId}/{month}/{year}",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "payroll", "payslip", "{employeeId}", "{month}", "{year}"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Reports",
+        "item": [
+          {
+            "name": "Get Dashboard Stats",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "url": {
+                "raw": "{{baseUrl}}/api/reports/dashboard",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "reports", "dashboard"]
+              }
+            }
+          },
+          {
+            "name": "Get Employee Report",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "url": {
+                "raw": "{{baseUrl}}/api/reports/employees",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "reports", "employees"]
+              }
+            }
+          },
+          {
+            "name": "Get Payroll Report",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "url": {
+                "raw": "{{baseUrl}}/api/reports/payroll?month=1&year=2024",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "reports", "payroll"],
+                "query": [
+                  {
+                    "key": "month",
+                    "value": "1"
+                  },
+                  {
+                    "key": "year",
+                    "value": "2024"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Microservice - Email",
+        "item": [
+          {
+            "name": "Send Welcome Email",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"to\": \"employee@hr.com\",\n  \"subject\": \"Welcome to HR System\",\n  \"template\": \"welcome\",\n  \"data\": {\n    \"name\": \"John Doe\",\n    \"employeeId\": \"EMP001\"\n  }\n}"
+              },
+              "url": {
+                "raw": "{{microserviceUrl}}/api/email/send",
+                "host": ["{{microserviceUrl}}"],
+                "path": ["api", "email", "send"]
+              }
+            }
+          },
+          {
+            "name": "Send Payslip Email",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"to\": \"employee@hr.com\",\n  \"subject\": \"Payslip for January 2024\",\n  \"template\": \"payslip\",\n  \"data\": {\n    \"name\": \"John Doe\",\n    \"month\": \"January\",\n    \"year\": \"2024\",\n    \"netSalary\": \"$5,000.00\"\n  }\n}"
+              },
+              "url": {
+                "raw": "{{microserviceUrl}}/api/email/send",
+                "host": ["{{microserviceUrl}}"],
+                "path": ["api", "email", "send"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Microservice - PDF",
+        "item": [
+          {
+            "name": "Generate Payslip PDF",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"type\": \"payslip\",\n  \"data\": {\n    \"employeeName\": \"John Doe\",\n    \"employeeId\": \"EMP001\",\n    \"month\": \"January\",\n    \"year\": \"2024\",\n    \"basicSalary\": \"$6,000.00\",\n    \"allowances\": \"$500.00\",\n    \"deductions\": \"$300.00\",\n    \"taxAmount\": \"$1,200.00\",\n    \"netSalary\": \"$5,000.00\"\n  }\n}"
+              },
+              "url": {
+                "raw": "{{microserviceUrl}}/api/pdf/generate",
+                "host": ["{{microserviceUrl}}"],
+                "path": ["api", "pdf", "generate"]
+              }
+            }
+          },
+          {
+            "name": "Generate Leave Report PDF",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"type\": \"leave-report\",\n  \"data\": {\n    \"employeeName\": \"John Doe\",\n    \"employeeId\": \"EMP001\",\n    \"year\": \"2024\",\n    \"leaves\": [\n      {\n        \"type\": \"Annual Leave\",\n        \"days\": 5,\n        \"status\": \"Approved\"\n      }\n    ]\n  }\n}"
+              },
+              "url": {
+                "raw": "{{microserviceUrl}}/api/pdf/generate",
+                "host": ["{{microserviceUrl}}"],
+                "path": ["api", "pdf", "generate"]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }

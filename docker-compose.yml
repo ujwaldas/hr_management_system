@@ -1,0 +1,63 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: hr_postgres
+    environment:
+      POSTGRES_DB: hr_system
+      POSTGRES_USER: hr_user
+      POSTGRES_PASSWORD: hr_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/seed.sql
+    networks:
+      - hr_network
+
+  backend:
+    build: ./backend
+    volumes:
+      - ./backend/src:/app/src
+      - ./backend/pom.xml:/app/pom.xml
+      - ./backend/target:/app/target  # ✅ This is the key for DevTools
+      - ~/.m2:/root/.m2
+    container_name: hr_backend
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/hr_system
+      SPRING_DATASOURCE_USERNAME: hr_user
+      SPRING_DATASOURCE_PASSWORD: hr_password
+    networks:
+      - hr_network
+    command: mvn spring-boot:run
+
+  frontend:
+    build: ./frontend
+    container_name: hr_frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - hr_network
+
+  microservice:
+    build: ./microservice
+    container_name: hr_microservice
+    ports:
+      - "3001:3001"
+    depends_on:
+      - backend
+    networks:
+      - hr_network
+
+volumes:
+  postgres_data:
+
+networks:
+  hr_network:
+    driver: bridge

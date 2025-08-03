@@ -1,0 +1,44 @@
+ {
+    "name": "hr-microservice",
+    "version": "1.0.0",
+    "description": "HR System Microservice for Email and PDF Generation",
+    "main": "src/app.js",
+    "scripts": {
+      "start": "node src/app.js",
+      "dev": "nodemon src/app.js",
+      "test": "jest",
+      "test:watch": "jest --watch"
+    },
+    "dependencies": {
+      "express": "^4.18.2",
+      "cors": "^2.8.5",
+      "helmet": "^7.1.0",
+      "morgan": "^1.10.0",
+      "dotenv": "^16.3.1",
+      "nodemailer": "^6.9.7",
+      "pdfkit": "^0.14.0",
+      "pg": "^8.11.3",
+      "jsonwebtoken": "^9.0.2",
+      "bcryptjs": "^2.4.3",
+      "joi": "^17.11.0",
+      "multer": "^1.4.5-lts.1",
+      "axios": "^1.6.2",
+      "moment": "^2.29.4",
+      "uuid": "^9.0.1"
+    },
+    "devDependencies": {
+      "nodemon": "^3.0.2",
+      "jest": "^29.7.0",
+      "supertest": "^6.3.3"
+    },
+    "keywords": [
+      "hr",
+      "microservice",
+      "email",
+      "pdf",
+      "nodejs",
+      "express"
+    ],
+    "author": "HR System Team",
+    "license": "MIT"
+  }
