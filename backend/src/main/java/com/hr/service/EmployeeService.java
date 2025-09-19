@@ -5,12 +5,21 @@ import com.hr.repository.EmployeeRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -21,14 +30,20 @@ public class EmployeeService {
     @Autowired
     private EmployeeRepository employeeRepository;
     
+    @Value("${microservice.email.url:http://localhost:3001}")
+    private String emailMicroserviceUrl;
+
+    @Autowired
+    private RestTemplate restTemplate;
+    
     public Page<Employee> getAllEmployees(Pageable pageable) {
         logger.info("Fetching all employees with pagination");
         return employeeRepository.findAll(pageable);
     }
     
-    public Employee getEmployeeById(UUID id) {
+    public Optional<Employee> getEmployeeById(UUID id) {
         logger.info("Fetching employee with ID: {}", id);
-        return employeeRepository.findById(id).orElse(null);
+        return employeeRepository.findById(id);
     }
     
     public Employee createEmployee(Employee employee) {
@@ -51,6 +66,10 @@ public class EmployeeService {
         
         Employee savedEmployee = employeeRepository.save(employee);
         logger.info("Employee created successfully with ID: {}", savedEmployee.getId());
+        
+        // Send welcome email via microservice
+        sendWelcomeEmail(savedEmployee);
+        
         return savedEmployee;
     }
     
@@ -106,5 +125,41 @@ public class EmployeeService {
         // Generate a unique employee ID (you can customize this logic)
         String timestamp = String.valueOf(System.currentTimeMillis());
         return "EMP" + timestamp.substring(timestamp.length() - 6);
+    }
+
+    private void sendWelcomeEmail(Employee employee) {
+        try {
+            // Prepare email data
+            Map<String, Object> emailData = new HashMap<>();
+            emailData.put("employeeEmail", employee.getEmail());
+            emailData.put("employeeName", employee.getFirstName() + " " + employee.getLastName());
+            emailData.put("employeeId", employee.getEmployeeId());
+            emailData.put("department", employee.getDepartment());
+            emailData.put("position", employee.getPosition());
+            emailData.put("companyName", "HR Management System");
+
+            // Set headers
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+
+            // Create HTTP entity
+            HttpEntity<Map<String, Object>> request = new HttpEntity<>(emailData, headers);
+
+            // Call email microservice
+            String url = emailMicroserviceUrl + "/api/email/welcome-employee";
+            
+            ResponseEntity<Map> response = restTemplate.postForEntity(url, request, Map.class);
+            
+            if (response.getStatusCode().is2xxSuccessful()) {
+                System.out.println("Welcome email sent successfully to: " + employee.getEmail());
+            } else {
+                System.err.println("Failed to send welcome email. Status: " + response.getStatusCode());
+            }
+            
+        } catch (Exception e) {
+            // Log error but don't fail the employee creation
+            System.err.println("Error sending welcome email: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 } 
